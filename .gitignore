@@ -1,0 +1,6 @@
+build/
+czip
+czip.exe
+PRD.md
+*.rle
+*.huf
