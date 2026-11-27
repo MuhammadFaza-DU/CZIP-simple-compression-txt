@@ -1,34 +1,69 @@
-# czip - Simple File Compression Utility in Pure C
+# CZIP
 
-[![C Standard](https://img.shields.io/badge/C-C99%20%2F%20C11-blue.svg)](https://en.wikipedia.org/wiki/C11_(C_standard_revision))
-[![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg)]()
-[![License](https://img.shields.io/badge/license-MIT-green.svg)]()
+A C command-line tool for lossless file compression. Use run-length encoding
+(RLE), Huffman coding, or automatic selection. The `verify` command checks the
+stored CRC32 against the decoded data without writing an extracted file.
 
-**czip** is a command-line file compression utility written in pure C with no external dependencies. It implements two popular compression algorithms, **Run-Length Encoding (RLE)** and **Huffman Coding**, in a transparent and efficient way.
+[Build and try it](#quickstart) · [Full command tutorial](tutorial.md)
 
-This project is designed as an intermediate-to-advanced educational reference for understanding bit manipulation, low-level memory management, and tree and min-heap data structures in a practical, real-world program.
+## Quickstart
 
----
+From the repository root, build with a C11 compiler and Make.
 
-## Key Features
+**Windows PowerShell** with MinGW GCC and `mingw32-make`:
 
-* **Two Lossless Compression Algorithms:**
-    * **RLE (PackBits Variant):** Highly effective for data with many consecutive repeated values, such as bitmaps or sensor logs. It avoids size inflation on random data.
-    * **Huffman Coding:** Well-suited for natural-language text files, reducing size by up to $\ge 30\%$.
-* **Automatic Detection (`-a auto`):** Analyzes Shannon entropy and run patterns in the first 4 KB of the file to automatically choose the best algorithm.
-* **Integrity Verification (CRC32):** Ensures decompressed output is 100% bit-for-bit identical to the original file and helps prevent silent data corruption.
-* **Batch Processing:** Supports compressing and decompressing multiple files at once using glob patterns, such as `*.txt`.
-* **Lightweight and Fast:** Written in pure C, producing a binary smaller than $< 200 \text{ KB}$ with compression throughput up to $50 \text{ MB/s}$ for RLE and $20 \text{ MB/s}$ for Huffman.
+```powershell
+mingw32-make
+.\czip.exe compress -a huffman -k -o sample.huf sample.txt
+.\czip.exe verify sample.huf
+.\czip.exe decompress -k -o sample.restored.txt sample.huf
+```
 
----
+**Linux or macOS** with a C11 compiler and `make`:
 
-## Directory Structure
+```sh
+make
+./czip compress -a huffman -k -o sample.huf sample.txt
+./czip verify sample.huf
+./czip decompress -k -o sample.restored.txt sample.huf
+```
+
+Use a test file named `sample.txt`, or change the input filename. The `-k`
+flag keeps the input file. The examples write to separate output paths so you
+can compare the extracted file with the original.
+
+For a reproducible PowerShell fixture, save forty copies of `banana bandana`
+followed by a newline:
+
+```powershell
+Set-Content -LiteralPath sample.txt -Value (("banana bandana`n") * 40) -Encoding Ascii -NoNewline
+```
+
+Output excerpt from that Windows run:
 
 ```text
-kompresi-file-sederhana/
-|-- src/                # Main source code (.c and .h)
-|-- tests/              # Unit tests using the Unity Framework and sample files
-|-- docs/               # In-depth algorithm documentation and format specification
-|-- Makefile            # Cross-platform build automation script
-`-- README.md
+czip: compressed 'sample.txt'
+  Original size : 600 bytes (600.0 B)
+  Compressed    : 212 bytes (212.0 B)
+  Algorithm     : Huffman
+czip: verified 'sample.huf'
+  CRC32         : 29bc3bff
+  Algorithm     : Huffman
 ```
+
+The extracted file matched the original SHA-256. The sizes above describe this
+fixture, not a general compression ratio or benchmark.
+
+## Other commands
+
+| Command | What it does |
+| --- | --- |
+| `compress -a rle` | Choose run-length encoding for the input. |
+| `compress -a auto` | Let CZIP select an algorithm from the input. |
+| `info` | Read archive metadata. |
+| `verify` | Decode and check the archive without writing an output file. |
+| `help` | Show commands and options. |
+
+See the [tutorial](tutorial.md) for batch input, output names, and other
+options. Run `mingw32-make test` on Windows or `make test` on Linux or macOS
+to run the included tests.
